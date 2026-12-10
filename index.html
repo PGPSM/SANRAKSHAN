@@ -1395,7 +1395,7 @@
             // first appearance after 6 s; if closed less than a minute ago (e.g. page reload), wait out the minute
             const closedAt = +store.get(KEY + '_closed') || 0;
             const left = 60000 - (Date.now() - closedAt);
-            schedule(closedAt && left > 0 ? Math.max(left, 6000) : 6000);
+            schedule(closedAt && left > 0 ? left : 0);              // open straight away (or when the 1-minute pause after closing ends)
 
             function close() {
                 hide(); store.set(KEY + '_closed', Date.now());
