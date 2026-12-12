@@ -258,8 +258,13 @@ function live_() {
   });
   const su = getSheet_();
   const sl = su.getLastRow();
-  const passes = sl > 1 ? su.getRange(2, 2, sl - 1, 1).getValues().filter(v => v[0] && !/\+qrtest@/i.test(v[0])).length : 0;
-  const out = { ok: true, at: Utilities.formatDate(new Date(), TZ, 'dd MMM yyyy, HH:mm:ss'), passes: passes, people: people };
+  const regs = [];
+  if (sl > 1) su.getRange(2, 1, sl - 1, 9).getValues().forEach(r => {
+    if (!r[1] || /\+qrtest@/i.test(r[1]) || !(r[0] instanceof Date)) return;
+    regs.push({ t: Utilities.formatDate(r[0], TZ, 'HH:mm'), d: Utilities.formatDate(r[0], TZ, 'yyyy-MM-dd'),
+                n: String(r[7] || ''), k: String(r[6] || ''), o: String(r[8] || '') });
+  });
+  const out = { ok: true, at: Utilities.formatDate(new Date(), TZ, 'dd MMM yyyy, HH:mm:ss'), passes: regs.length, people: people, regs: regs };
   try { cache.put('live', JSON.stringify(out), 20); } catch (e) {}
   return out;
 }
