@@ -184,6 +184,7 @@ function sendPending() {
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (!p.a) return out_("Sanrakshan '26 pass service is running.");
+  if (p.a === 'live') return json_(live_());   // public live board: names and colleges only, never emails
   const pin = prop_('DESK_PIN');
   if (!pin || String(p.pin || '') !== pin) return json_({ ok: false, status: 'pin' });
   if (p.a === 'ping') return json_({ ok: true, status: 'pin-ok', today: todayCount_() });
@@ -240,6 +241,27 @@ function checkin_(code, now) {
   att.appendRow([Utilities.formatDate(now, TZ, 'dd MMM yyyy, HH:mm:ss'), date, day, person.pass, person.name,
     person.type, person.org, person.email, how]);
   return Object.assign({ ok: true, status: 'in', day: day, time: Utilities.formatDate(now, TZ, 'HH:mm'), today: todayCount_() }, person);
+}
+
+/* ---------- public live board (sanrakshaniiml.in/live) ---------- */
+function live_() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('live');
+  if (hit) return JSON.parse(hit);
+  const att = getAtt_();
+  const last = att.getLastRow();
+  const rows = last > 1 ? att.getRange(2, 1, last - 1, 7).getDisplayValues() : [];
+  const people = [];
+  rows.forEach(r => {
+    if (!/^Day/.test(r[2])) return;                       // skip test scans
+    people.push({ t: r[0].slice(-8, -3), d: r[2], p: r[3], n: r[4], k: r[5], o: r[6] });
+  });
+  const su = getSheet_();
+  const sl = su.getLastRow();
+  const passes = sl > 1 ? su.getRange(2, 2, sl - 1, 1).getValues().filter(v => v[0] && !/\+qrtest@/i.test(v[0])).length : 0;
+  const out = { ok: true, at: Utilities.formatDate(new Date(), TZ, 'dd MMM yyyy, HH:mm:ss'), passes: passes, people: people };
+  try { cache.put('live', JSON.stringify(out), 20); } catch (e) {}
+  return out;
 }
 
 /* ---------- one-time setup (run from the editor) ---------- */

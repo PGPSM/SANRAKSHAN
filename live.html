@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Live check-ins · Sanrakshan '26</title>
+<link rel="icon" href="images/logo-event.webp?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#020617; --card:#0f172a; --line:rgba(255,255,255,.08); --muted:#94a3b8; --text:#f1f5f9; --em:#34d399; --em2:#10b981; --amber:#fbbf24; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--bg); color:var(--text); font-family:Inter,system-ui,sans-serif; min-height:100vh;
+         background-image:radial-gradient(60rem 30rem at 50% -10rem, rgba(16,185,129,.18), transparent 70%); }
+  .wrap { max-width:1180px; margin:0 auto; padding:28px 20px 60px; }
+  header { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  header img { height:52px; width:52px; border-radius:50%; background:#fff; object-fit:contain; }
+  h1 { font-family:Fraunces,serif; font-weight:600; font-size:clamp(26px,4vw,38px); line-height:1.1; }
+  h1 em { color:var(--em); font-style:italic; }
+  .sub { color:var(--muted); font-size:14px; margin-top:4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--em); box-shadow:0 0 0 0 rgba(52,211,153,.7); animation:pulse 2s infinite; }
+  .dot.off { background:#f87171; animation:none; }
+  @keyframes pulse { 70% { box-shadow:0 0 0 10px rgba(52,211,153,0); } 100% { box-shadow:0 0 0 0 rgba(52,211,153,0); } }
+  .tabs { margin-left:auto; display:flex; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:4px; }
+  .tabs button { all:unset; cursor:pointer; padding:8px 16px; border-radius:999px; font-size:14px; font-weight:600; color:var(--muted); }
+  .tabs button.on { background:var(--em2); color:#022c22; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:26px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px 20px; }
+  .stat .v { font-family:Fraunces,serif; font-size:clamp(34px,5vw,52px); font-weight:600; line-height:1; font-variant-numeric:tabular-nums; }
+  .stat .l { color:var(--muted); font-size:13px; margin-top:8px; font-weight:500; }
+  .stat.hero { background:linear-gradient(135deg,#065f46,#0f172a); border-color:rgba(52,211,153,.35); }
+  .stat.hero .v { color:#a7f3d0; }
+  .grid { display:grid; grid-template-columns:1fr 1.6fr; gap:14px; margin-top:14px; align-items:start; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px; }
+  .panel h2 { font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .bar { margin-bottom:12px; }
+  .bar .row { display:flex; justify-content:space-between; gap:10px; font-size:14px; }
+  .bar .row span:last-child { font-weight:700; font-variant-numeric:tabular-nums; }
+  .bar .track { height:6px; background:rgba(255,255,255,.06); border-radius:99px; margin-top:6px; overflow:hidden; }
+  .bar .fill { height:100%; background:linear-gradient(90deg,var(--em2),var(--em)); border-radius:99px; transition:width .6s ease; }
+  input[type=search] { all:unset; background:#020617; border:1px solid var(--line); border-radius:10px; padding:7px 12px; font-size:13px; color:var(--text); width:min(220px,50vw); text-transform:none; letter-spacing:0; font-weight:400; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th { text-align:left; color:var(--muted); font-size:12px; font-weight:600; padding:0 8px 10px; border-bottom:1px solid var(--line); }
+  td { padding:11px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  td.t { color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; width:56px; }
+  td.n { font-weight:600; }
+  td.o { color:#cbd5e1; }
+  tr.new td { animation:flash 2.5s ease; }
+  @keyframes flash { 0% { background:rgba(52,211,153,.25); } 100% { background:transparent; } }
+  .tag { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; margin-left:6px; vertical-align:1px; }
+  .tag.s { background:rgba(52,211,153,.12); color:var(--em); }
+  .tag.p { background:rgba(251,191,36,.12); color:var(--amber); }
+  .empty { color:var(--muted); font-size:14px; padding:18px 0; text-align:center; }
+  .more { all:unset; cursor:pointer; display:block; margin:14px auto 0; color:var(--em); font-size:13px; font-weight:600; }
+  [hidden] { display:none !important; }
+  footer { color:#64748b; font-size:12px; margin-top:22px; text-align:center; }
+  footer a { color:#94a3b8; }
+  @media (max-width:860px) { .stats { grid-template-columns:repeat(2,1fr); } .grid { grid-template-columns:1fr; } .tabs { margin-left:0; } }
+  @media (max-width:520px) { .panel h2 { flex-wrap:wrap; } input[type=search] { width:100%; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="images/logo-event.webp?v=2" alt="Sanrakshan '26">
+    <div>
+      <h1>Sanrakshan '26 · <em>Live check-ins</em></h1>
+      <p class="sub"><span class="dot" id="dot"></span><span id="status">Loading…</span></p>
+    </div>
+    <div class="tabs" role="tablist">
+      <button data-day="Day 1" role="tab">Day 1 · Sat 12</button>
+      <button data-day="Day 2" role="tab">Day 2 · Sun 13</button>
+    </div>
+  </header>
+
+  <section class="stats">
+    <div class="stat hero"><div class="v" id="sIn">–</div><div class="l">Checked in today</div></div>
+    <div class="stat"><div class="v" id="sStu">–</div><div class="l">Students</div></div>
+    <div class="stat"><div class="v" id="sPro">–</div><div class="l">Professionals</div></div>
+    <div class="stat"><div class="v" id="sPass">–</div><div class="l">Visitor passes issued</div></div>
+  </section>
+
+  <section class="grid">
+    <div class="panel">
+      <h2>By college / organisation</h2>
+      <div id="orgs"></div>
+    </div>
+    <div class="panel">
+      <h2><span>Who's here <span id="cnt" style="letter-spacing:0"></span></span><input type="search" id="q" placeholder="Search name or college"></h2>
+      <table>
+        <thead><tr><th>Time</th><th>Name</th><th class="o">College / Organisation</th></tr></thead>
+        <tbody id="list"></tbody>
+      </table>
+      <div class="empty" id="empty" hidden>No check-ins yet.</div>
+      <button class="more" id="more" hidden>Show all</button>
+    </div>
+  </section>
+  <footer>Updates every 30 seconds from the check-in desk. <a href="./">sanrakshaniiml.in</a></footer>
+</div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbx6wS5pX0knsf29gIPh4F9H6IPoNG5wvDDJDK7_zFUdWD18IJyGl_voDufkV1m-A4Ho/exec';
+const DAYS = { '2026-12-12': 'Day 1', '2026-12-13': 'Day 2' };
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+let day = DAYS[today] || (today > '2026-12-13' ? 'Day 2' : 'Day 1');
+let data = null, seen = new Set(), first = true, showAll = false;
+
+const RULES = [
+  [/bajaj/i, 'GL Bajaj Institute of Technology & Management'],
+  [/\bi\.?\s?t\.?\s?s\b|institute of technology & science/i, 'ITS Mohan Nagar, Ghaziabad'],
+  [/jaipuria/i, 'Jaipuria Institute of Management, Noida'],
+  [/new delhi instit|ndim/i, 'New Delhi Institute of Management'],
+  [/asian school/i, 'Asian School of Business, Noida'],
+  [/ims noida|institute of management studies/i, 'IMS Noida'],
+  [/jaypee business/i, 'Jaypee Business School'],
+  [/jaypee institute|jiit/i, 'Jaypee Institute of Information Technology'],
+  [/sambalpur/i, 'IIM Sambalpur'],
+  [/\biiml\b|iim\s*lucknow|indian institute of management,?\s*lucknow/i, 'IIM Lucknow'],
+  [/great lakes/i, 'Great Lakes Institute of Management'],
+  [/\bkcc\b/i, 'KCC Institute of Technology & Management'],
+  [/kh?w?a?ja moinuddin/i, 'Khwaja Moinuddin Chishti Language University'],
+  [/masters'? union/i, 'Masters\' Union'],
+];
+function group(o) {
+  o = (o || '').trim().replace(/[,\s]+$/, '');
+  if (!o || /^(n\/?a|college|-|none)$/i.test(o)) return 'Not given';
+  for (const [re, name] of RULES) if (re.test(o)) return name;
+  return o;
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isPro = k => /^pro/i.test(k || '');
+const isStu = k => /^stu/i.test(k || '');
+
+function render() {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.day === day));
+  if (!data) return;
+  const ppl = data.people.filter(p => p.d === day);
+  const uniq = new Map(); ppl.forEach(p => uniq.set(p.p, p));
+  const list = [...uniq.values()];
+  document.getElementById('sIn').textContent = list.length;
+  document.getElementById('sStu').textContent = list.filter(p => isStu(p.k)).length;
+  document.getElementById('sPro').textContent = list.filter(p => isPro(p.k)).length;
+  document.getElementById('sPass').textContent = data.passes;
+
+  const counts = {};
+  list.forEach(p => { const g = group(p.o); counts[g] = (counts[g] || 0) + 1; });
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const max = top.length ? top[0][1] : 1;
+  document.getElementById('orgs').innerHTML = top.length ? top.slice(0, 15).map(([g, n]) =>
+    `<div class="bar"><div class="row"><span>${esc(g)}</span><span>${n}</span></div><div class="track"><div class="fill" style="width:${(n / max * 100).toFixed(1)}%"></div></div></div>`).join('')
+    + (top.length > 15 ? `<p class="empty" style="padding:4px 0 0;text-align:left">+ ${top.length - 15} more</p>` : '')
+    : '<p class="empty">Nothing yet.</p>';
+
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  let rows = ppl.slice().reverse();
+  if (q) rows = rows.filter(p => (p.n + ' ' + p.o + ' ' + group(p.o)).toLowerCase().includes(q));
+  const cap = showAll || q ? rows.length : 60;
+  document.getElementById('cnt').textContent = `· ${list.length}`;
+  document.getElementById('list').innerHTML = rows.slice(0, cap).map(p => {
+    const key = p.d + p.p + p.t;
+    const fresh = !first && !seen.has(key);
+    const tag = isPro(p.k) ? '<span class="tag p">Pro</span>' : isStu(p.k) ? '<span class="tag s">Student</span>' : '';
+    return `<tr class="${fresh ? 'new' : ''}"><td class="t">${esc(p.t)}</td><td class="n">${esc(p.n || 'Guest')}${tag}</td><td class="o">${esc(p.o || '')}</td></tr>`;
+  }).join('');
+  ppl.forEach(p => seen.add(p.d + p.p + p.t));
+  first = false;
+  document.getElementById('empty').hidden = rows.length > 0;
+  const more = document.getElementById('more');
+  more.hidden = showAll || q || rows.length <= 60;
+  more.textContent = `Show all ${rows.length}`;
+}
+
+async function load() {
+  try {
+    const r = await fetch(API + '?a=live&n=' + Date.now(), { cache: 'no-store' });
+    const j = await r.json();
+    if (!j.ok) throw 0;
+    data = j;
+    document.getElementById('dot').classList.remove('off');
+    document.getElementById('status').textContent = 'Live · updated ' + j.at.slice(-8);
+    render();
+  } catch (e) {
+    document.getElementById('dot').classList.add('off');
+    document.getElementById('status').textContent = 'Reconnecting…';
+  }
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { day = b.dataset.day; showAll = false; first = true; render(); });
+document.getElementById('q').oninput = render;
+document.getElementById('more').onclick = () => { showAll = true; render(); };
+load(); setInterval(load, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+</script>
+</body>
+</html>
